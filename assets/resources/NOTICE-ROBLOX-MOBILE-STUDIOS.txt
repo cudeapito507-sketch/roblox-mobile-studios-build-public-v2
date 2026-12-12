@@ -1,0 +1,26 @@
+Roblox Mobile Studios
+======================
+
+Esta é uma versão modificada e rebranded baseada no projeto open source Rustudio:
+https://github.com/rustudio-org/rustudio
+
+Créditos
+--------
+Todos os créditos do código original pertencem aos autores e contribuidores do
+projeto Rustudio. Esta versão preserva a licença GPL-3.0-only, os avisos de
+copyright e as licenças dos componentes de terceiros.
+
+Modificações desta versão
+-------------------------
+- Branding e nome exibido: Roblox Mobile Studios.
+- Logo fornecido pelo mantenedor desta versão.
+- Adaptações mobile e plugins adicionais documentados no projeto.
+
+Licença e marcas
+----------------
+O código derivado permanece sob a GNU General Public License, versão 3.0.
+Consulte o arquivo LICENSE distribuído com o projeto.
+
+Roblox Mobile Studios é um projeto independente. Não é feito, endossado,
+afiliado ou suportado pela Roblox Corporation. "Roblox" e "Roblox Studio"
+são marcas da Roblox Corporation.
