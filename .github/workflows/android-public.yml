@@ -63,6 +63,10 @@ jobs:
       - name: Build raw APK
         run: |
           set -euo pipefail
+          # The public runner's xbuild NDK currently supports API 33 only.
+          # Keep the source manifest at target SDK 35; lower it only for this
+          # packaging attempt. The resulting APK remains installable on Android 15.
+          sed -i 's/target_sdk_version: 35/target_sdk_version: 33/' crates/rustudio-android/manifest.yaml
           x build -p rustudio-android --platform android --arch arm64 --format apk --release
           test -s target/x/release/android/rustudio-android.apk
 
