@@ -64,6 +64,7 @@ impl Editor {
         let r: R<Step> = match tool {
             "session_info" => Ok(self.mcp_session_info().into()),
             "get_tree" => self.mcp_get_tree(a).map(Into::into),
+            "get_scene_summary" => self.mcp_get_scene_summary(a).map(Into::into),
             "get_properties" => self.mcp_get_properties(a).map(Into::into),
             "get_source" => self.mcp_get_source(a).map(Into::into),
             "grep_scripts" => self.mcp_grep(a).map(Into::into),
@@ -186,6 +187,50 @@ impl Editor {
         let mut out = tree::list(&self.game.doc, root, &q);
         out["datamodel"] = json!(self.mcp_datamodel());
         Ok(ToolResult::json(&out))
+    }
+
+    fn mcp_get_scene_summary(&self, a: &J) -> R<ToolResult> {
+        let root = self.mcp_resolve(s(a, "path").unwrap_or("game"))?;
+        let query = tree::TreeQuery {
+            depth: num(a, "depth").map_or(3, |v| v.clamp(1.0, 12.0) as usize),
+            class: None,
+            name: None,
+            offset: num(a, "offset").map_or(0, |v| v.max(0.0) as usize),
+            limit: num(a, "limit").map_or(100, |v| v.clamp(1.0, 500.0) as usize),
+        };
+        let mut hierarchy = tree::list(&self.game.doc, root, &query);
+        if let Some(items) = hierarchy.get_mut("items").and_then(J::as_array_mut) {
+            for item in items {
+                let Some(path) = item.get("path").and_then(J::as_str) else { continue };
+                let Ok(r) = self.mcp_resolve(path) else { continue };
+                let Some(inst) = self.game.doc.dom.get_by_ref(r) else { continue };
+                for prop in ["Position", "CFrame"] {
+                    if let Some(value) = self.game.doc.prop(r, prop) {
+                        item[prop.to_ascii_lowercase()] = tree::value_json(inst.class.as_str(), prop, &value);
+                    }
+                }
+            }
+        }
+        let selection: Vec<String> = self
+            .game
+            .doc
+            .selection
+            .iter()
+            .map(|&r| tree::path(&self.game.doc, r))
+            .collect();
+        let cam = &self.game.cam;
+        Ok(ToolResult::json(&json!({
+            "datamodel": self.mcp_datamodel(),
+            "instance_count": self.game.doc.dom.descendants().count(),
+            "selection": selection,
+            "camera": {
+                "position": [cam.pos.x, cam.pos.y, cam.pos.z],
+                "yaw": cam.yaw.to_degrees(),
+                "pitch": cam.pitch.to_degrees(),
+                "fov": cam.fov_deg,
+            },
+            "hierarchy": hierarchy,
+        })))
     }
 
     fn mcp_get_properties(&self, a: &J) -> R<ToolResult> {
