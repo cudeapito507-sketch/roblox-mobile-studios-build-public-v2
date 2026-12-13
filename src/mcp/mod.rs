@@ -166,6 +166,7 @@ pub struct Mcp {
     /// Calls waiting for the person: (job, activity id, asked at).
     pub(crate) confirm: VecDeque<(Job, u64, Instant)>,
     pub panel_open: bool,
+    pub ai_panel_open: bool,
     pub tunnel: Option<tunnel::PublicTunnel>,
     pub tab: ui::Tab,
     pub output: OutputMirror,
@@ -196,6 +197,7 @@ impl Default for Mcp {
             pending: Vec::new(),
             confirm: VecDeque::new(),
             panel_open: false,
+            ai_panel_open: false,
             tunnel: None,
             tab: ui::Tab::Settings,
             output: OutputMirror::default(),

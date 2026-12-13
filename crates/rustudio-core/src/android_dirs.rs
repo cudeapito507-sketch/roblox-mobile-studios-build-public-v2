@@ -3,7 +3,7 @@
 //! `getExternalFilesDir()`, `getCacheDir()`). The activity's entry point
 //! (the studio's `android::run`) tells this module the folders with
 //! [`init`] before anything reads a path; a process that never does (a
-//! test binary on a device shell) gets `/data/local/tmp/rustudio`.
+//! test binary on a device shell) gets `/data/local/tmp/roblox-mobile-studios`.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -45,11 +45,11 @@ fn make(files: PathBuf, external: Option<PathBuf>) -> Dirs {
 }
 
 fn dirs() -> &'static Dirs {
-    DIRS.get_or_init(|| make(PathBuf::from("/data/local/tmp/rustudio"), None))
+    DIRS.get_or_init(|| make(PathBuf::from("/data/local/tmp/roblox-mobile-studios"), None))
 }
 
 fn is_writable(dir: &Path) -> bool {
-    let probe = dir.join(".rustudio-write-test");
+    let probe = dir.join(".roblox-mobile-studios-write-test");
     let ok = std::fs::write(&probe, b"").is_ok();
     let _ = std::fs::remove_file(&probe);
     ok

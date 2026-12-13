@@ -112,18 +112,24 @@ jobs:
           unzip -t "$unsigned" >/dev/null
           unzip -l "$unsigned" | grep -E 'classes\.dex|lib/arm64-v8a/.*\.so'
 
-      - name: Align and sign complete APK with temporary test key
+      - name: Align and sign complete APK with fixed release key
+        env:
+          SIGNING_PEM: ${{ secrets.ANDROID_SIGNING_PEM }}
         run: |
           set -euo pipefail
           mkdir -p dist
-          keytool -genkeypair -v -keystore /tmp/rms-test.jks -storepass android -keypass android \
-            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -z "${SIGNING_PEM:-}" ]; then
+            echo "::error::ANDROID_SIGNING_PEM secret is required; debug/test signing is disabled"
+            exit 1
+          fi
+          printf '%s\n' "$SIGNING_PEM" > /tmp/signing.pem
+          openssl pkcs12 -export -in /tmp/signing.pem -inkey /tmp/signing.pem \
+            -out /tmp/signing.p12 -name roblox-mobile-studios-release -passout pass:rms_release_ci
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -P 16 -f 4 \
             /tmp/rms-complete-unsigned.apk /tmp/rms-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 /tmp/rms-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
-            --ks /tmp/rms-test.jks --ks-pass pass:android --key-pass pass:android \
+            --ks /tmp/signing.p12 --ks-type PKCS12 --ks-pass pass:rms_release_ci --key-pass pass:rms_release_ci \
             --out dist/Roblox-Mobile-Studios-v1.1.3-arm64-public.apk /tmp/rms-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose \
             --min-sdk-version 26 dist/Roblox-Mobile-Studios-v1.1.3-arm64-public.apk
@@ -132,6 +138,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging \
             dist/Roblox-Mobile-Studios-v1.1.3-arm64-public.apk | tee /tmp/rms-badging.txt
           grep -q "package: name='com.roblox.mobile.studios'" /tmp/rms-badging.txt
+          grep -q "application-label:'Roblox Mobile Studios'" /tmp/rms-badging.txt
           sha256sum dist/Roblox-Mobile-Studios-v1.1.3-arm64-public.apk > dist/SHA256SUMS.txt
           ls -lh dist/
 

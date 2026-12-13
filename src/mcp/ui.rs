@@ -264,8 +264,23 @@ impl Editor {
         }
     }
 
+    /// Studio's AI entry point. The assistant is provided through the MCP
+    /// bridge; this button never fabricates an online model or embeds secrets.
+    pub fn ai_top_button(&mut self, ui: &mut egui::Ui) {
+        let t = crate::studio_ui::theme::current();
+        let (r, resp) = ui.allocate_exact_size(Vec2::new(28.0, 24.0), Sense::click());
+        let bg = if self.mcp.ai_panel_open { t.tab_active } else if resp.hovered() { t.hover } else { Color32::TRANSPARENT };
+        ui.painter().rect_filled(r, 6.0, bg);
+        ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, "IA", egui::FontId::proportional(10.5), t.text);
+        self.ui_rects.insert("ai.button", r);
+        if resp.on_hover_text("IA do Roblox Mobile Studios via MCP").clicked() {
+            self.mcp.ai_panel_open = !self.mcp.ai_panel_open;
+        }
+    }
+
     /// The panel and the confirmation dialog.
     pub fn mcp_windows(&mut self, ctx: &egui::Context) {
+        self.ai_window(ctx);
         self.mcp_confirm_ui(ctx);
         if !self.mcp.panel_open {
             return;
@@ -296,6 +311,32 @@ impl Editor {
         if let Some(r) = ctx.memory(|m| m.area_rect(egui::Id::new("mcp_panel"))) {
             self.ui_rects.insert("mcp.panel", r);
         }
+    }
+
+    fn ai_window(&mut self, ctx: &egui::Context) {
+        if !self.mcp.ai_panel_open {
+            return;
+        }
+        let mut open = true;
+        egui::Window::new("IA · Roblox Mobile Studios")
+            .id(egui::Id::new("rms_ai_panel"))
+            .order(egui::Order::Foreground)
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(true)
+            .default_width(360.0)
+            .show(ctx, |ui| {
+                ui.heading("Assistente de IA");
+                ui.label("A IA opera pelo MCP configurado no Studio. Abra o MCP para conectar um cliente compatível e controlar o place com segurança.");
+                ui.add_space(8.0);
+                if ui.button("Abrir painel MCP").clicked() {
+                    self.mcp.panel_open = true;
+                    self.mcp.ai_panel_open = false;
+                }
+                ui.add_space(4.0);
+                ui.small("Nenhum token, Client Secret ou chave de provedor é embutido no APK.");
+            });
+        self.mcp.ai_panel_open = open;
     }
 
     fn mcp_panel(&mut self, ui: &mut egui::Ui) {

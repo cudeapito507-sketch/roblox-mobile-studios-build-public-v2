@@ -1,15 +1,15 @@
-//! Rustudio logo, bundled primitive artwork, and Tabler class glyphs.
+//! Roblox Mobile Studios logo, bundled primitive artwork, and Tabler class glyphs.
 
 use egui::{Painter, Rect, Sense, Vec2};
 
 /// The same embedded artwork is used in the chrome and native window icon.
-const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-256.png");
+const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/roblox-mobile-studios-256.png");
 
 /// Rare splash-screen logo Easter egg (lazily decoded only when triggered).
-const RARE_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-splash-rare.png");
+const RARE_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../assets/icons/roblox-mobile-studios-256.png");
 
 pub fn paint_logo(p: &Painter, r: Rect) {
-    let id = egui::Id::new("rustudio-app-icon");
+    let id = egui::Id::new("roblox-mobile-studios-app-icon");
     let texture = p
         .ctx()
         .data_mut(|data| data.get_temp::<egui::TextureHandle>(id))
@@ -18,7 +18,7 @@ pub fn paint_logo(p: &Painter, r: Rect) {
             let image = egui::ColorImage::from_rgba_unmultiplied([64, 64], &rgba);
             let texture =
                 p.ctx()
-                    .load_texture("rustudio-app-icon", image, egui::TextureOptions::LINEAR);
+                        .load_texture("roblox-mobile-studios-app-icon", image, egui::TextureOptions::LINEAR);
             p.ctx()
                 .data_mut(|data| data.insert_temp(id, texture.clone()));
             texture
@@ -42,7 +42,7 @@ pub fn logo(ui: &mut egui::Ui, size: f32) {
 pub fn rare_splash_logo(ui: &mut egui::Ui, size: f32) {
     let (r, _) = ui.allocate_exact_size(Vec2::splat(size), Sense::hover());
     let p = ui.painter();
-    let id = egui::Id::new("rustudio-rare-splash-icon");
+    let id = egui::Id::new("roblox-mobile-studios-splash-icon");
     let texture = p
         .ctx()
         .data_mut(|data| data.get_temp::<egui::TextureHandle>(id))
@@ -55,7 +55,7 @@ pub fn rare_splash_logo(ui: &mut egui::Ui, size: f32) {
                 rgba.as_raw(),
             );
             let texture = p.ctx().load_texture(
-                "rustudio-rare-splash-icon",
+                "roblox-mobile-studios-splash-icon",
                 image,
                 egui::TextureOptions::LINEAR,
             );
@@ -74,7 +74,7 @@ pub fn rare_splash_logo(ui: &mut egui::Ui, size: f32) {
 /// RGBA pixels of the logo for the window icon.
 pub fn logo_rgba(size: u32) -> Vec<u8> {
     let image = image::load_from_memory(LOGO_PNG)
-        .expect("embedded Rustudio icon must be a valid PNG")
+        .expect("embedded Roblox Mobile Studios icon must be a valid PNG")
         .to_rgba8();
     image::imageops::resize(&image, size, size, image::imageops::FilterType::Lanczos3).into_raw()
 }

@@ -1672,22 +1672,24 @@ impl Editor {
         rustudio_core::rustudio_settings::tick();
     }
 
-    /// File > About rustudio.
+    /// File > About Roblox Mobile Studios.
     pub fn about_ui(&mut self, ctx: &egui::Context) {
         if !self.ui.about {
             return;
         }
         let mut open = true;
-        egui::Window::new("About rustudio")
+        egui::Window::new("Sobre o Roblox Mobile Studios")
             .order(egui::Order::Foreground)
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
                 crate::icons::logo(ui, 32.0);
-                ui.label(RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION"))).strong());
-                ui.label("A native editor for Roblox places. Not made by Roblox.");
-                ui.label("Icons: Tabler Icons (MIT). See CREDITS.md.");
+                ui.label(RichText::new(format!("Roblox Mobile Studios {}", env!("CARGO_PKG_VERSION"))).strong());
+                ui.label("Editor nativo para places Roblox, baseado no Rustudio-Android oficial.");
+                ui.label("Créditos integrais ao projeto Rustudio, seus autores e contribuidores; licença GPL.");
+                ui.label("Não é afiliado, patrocinado ou aprovado pela Roblox Corporation.");
+                ui.label("Ícones: Tabler Icons (MIT). Consulte CREDITS.md para os créditos completos.");
             });
         self.ui.about = open;
     }

@@ -5,8 +5,13 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
-const PUBLIC_ORIGIN: Option<&str> = option_env!("RMSSTUDIO_PUBLIC_ORIGIN");
 const MAX_GAMES: usize = 48;
+
+/// Public site origin used by the released Android build. A build can still
+/// override it with `RMSSTUDIO_PUBLIC_ORIGIN`; no credential is embedded.
+fn public_origin() -> Option<&'static str> {
+    option_env!("RMSSTUDIO_PUBLIC_ORIGIN").or(Some("https://roblox-mobile-studios.vercel.app"))
+}
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct SharedGame {
@@ -22,7 +27,7 @@ pub struct SharedGame {
 }
 
 pub fn endpoint() -> Option<String> {
-    let origin = PUBLIC_ORIGIN?.trim().trim_end_matches('/');
+    let origin = public_origin()?.trim().trim_end_matches('/');
     (!origin.is_empty() && origin.starts_with("https://"))
         .then(|| format!("{origin}/api/shared-games?limit={MAX_GAMES}"))
 }

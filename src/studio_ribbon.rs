@@ -808,6 +808,7 @@ impl Editor {
                     }
                 }
                 self.mcp_top_button(ui);
+                self.ai_top_button(ui);
                 self.file_sync_top_button(ui);
             });
         });

@@ -623,7 +623,7 @@ public class RustudioActivity extends NativeActivity {
                     + "Package: " + getPackageName() + "\n";
             String fileName = "rms-startup-" + now + ".txt";
             if (!writeTextToMediaStoreDownloads(fileName,
-                    report.getBytes(StandardCharsets.UTF_8), "Download/Rustudio/crashes/")) {
+                    report.getBytes(StandardCharsets.UTF_8), "Download/Roblox-Mobile-Studios/crashes/")) {
                 File crashDir = new File(getFilesDir(), "crashes");
                 if (!crashDir.exists()) {
                     crashDir.mkdirs();
@@ -660,7 +660,7 @@ public class RustudioActivity extends NativeActivity {
         } catch (Throwable ignored) {
         }
         if (Build.VERSION.SDK_INT >= 29) {
-            if (!writeTextToMediaStoreDownloads(fileName, data, "Download/Rustudio/crashes/")) {
+            if (!writeTextToMediaStoreDownloads(fileName, data, "Download/Roblox-Mobile-Studios/crashes/")) {
                 writeTextToMediaStoreDownloads(fileName, data, "Download/");
             }
         }

@@ -1406,9 +1406,7 @@ impl Editor {
             None => { ui.label(RichText::new("Consultando a API pública…").color(theme::current().text_muted)); }
             Some(Err(error)) => {
                 ui.label(RichText::new(error).color(theme::current().warning));
-                if !crate::shared_games::configured() {
-                    ui.label(RichText::new("Configure RMSSTUDIO_PUBLIC_ORIGIN no build depois de publicar o site.").small().color(theme::current().text_dim));
-                }
+                ui.label(RichText::new("A consulta usa a API pública do Roblox Mobile Studios; tente atualizar novamente quando o serviço estiver disponível.").small().color(theme::current().text_dim));
             }
             Some(Ok(games)) if games.is_empty() => {
                 ui.label(RichText::new("Ainda não há jogos publicados.").color(theme::current().text_muted));
