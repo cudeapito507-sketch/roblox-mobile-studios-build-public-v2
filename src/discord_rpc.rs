@@ -1171,7 +1171,7 @@ impl DiscordRpc {
     fn begin_authorize_local_sdk(&mut self) {
         {
             if !self.ensure_initialized() {
-                self.fail_auth("Discord SDK unavailable".to_string());
+                self.fail_auth("Discord Social SDK não foi incluído neste APK (libdiscord_partner_sdk.so ausente)".to_string());
                 return;
             }
             let (Some(lib), Some(client)) = (self.lib.as_ref(), self.client.as_mut()) else {

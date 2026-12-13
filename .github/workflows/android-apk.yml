@@ -257,7 +257,7 @@ jobs:
           pattern: native-*
           path: dist/native
 
-      - name: Fetch optional Discord Social SDK (private repo)
+      - name: Fetch required Discord Social SDK (private repo)
         env:
           DISCORD_SDK_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
         run: |
@@ -269,8 +269,12 @@ jobs:
             rm -rf /tmp/discord-sdk
             echo "Discord Social SDK fetched from private repo"
           else
-            echo "DISCORD_SDK_TOKEN not set; building Universal APK without Discord Social SDK"
+            echo "::error::DISCORD_SDK_TOKEN is required: an APK without libdiscord_partner_sdk.so cannot authenticate Discord or provide Rich Presence"
+            exit 1
           fi
+          test -s crates/rustudio-android/discord_sdk/arm64-v8a/libdiscord_partner_sdk.so
+          test -s crates/rustudio-android/discord_sdk/x86_64/libdiscord_partner_sdk.so
+          test -s crates/rustudio-android/discord_sdk/discord_partner_sdk.jar
 
       - name: Compile fresh classes.dex (with Discord Social SDK + AndroidX Custom Tabs JARs)
         run: |
