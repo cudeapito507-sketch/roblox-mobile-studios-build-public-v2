@@ -606,6 +606,41 @@ public class RustudioActivity extends NativeActivity {
         }
     }
 
+    /**
+     * Writes a small boot breadcrumb before NativeActivity/native Rust startup.
+     * This is intentionally separate from the crash handler: if the native
+     * engine aborts during super.onCreate(), the breadcrumb still shows that
+     * Java reached the Activity and where startup stopped.
+     */
+    private void writeStartupBreadcrumb(String stage) {
+        try {
+            long now = System.currentTimeMillis();
+            String report = "Roblox Mobile Studios startup breadcrumb\n"
+                    + "Stage: " + stage + "\n"
+                    + "TimestampMs: " + now + "\n"
+                    + "Device: " + Build.MANUFACTURER + " " + Build.MODEL + "\n"
+                    + "Android: " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")\n"
+                    + "Package: " + getPackageName() + "\n";
+            String fileName = "rms-startup-" + now + ".txt";
+            if (!writeTextToMediaStoreDownloads(fileName,
+                    report.getBytes(StandardCharsets.UTF_8), "Download/Rustudio/crashes/")) {
+                File crashDir = new File(getFilesDir(), "crashes");
+                if (!crashDir.exists()) {
+                    crashDir.mkdirs();
+                }
+                FileOutputStream fos = new FileOutputStream(new File(crashDir, fileName), false);
+                try {
+                    fos.write(report.getBytes(StandardCharsets.UTF_8));
+                    fos.flush();
+                } finally {
+                    fos.close();
+                }
+            }
+        } catch (Throwable ignored) {
+            // Diagnostics must never prevent the application from starting.
+        }
+    }
+
     private void exportExitInfoToDownloads(String fileName, String reportText) {
         byte[] data = reportText.getBytes(StandardCharsets.UTF_8);
         try {
@@ -763,6 +798,7 @@ public class RustudioActivity extends NativeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        writeStartupBreadcrumb("activity-onCreate-entered");
         installJvmCrashHandler();
         markRecentAnrSynchronously();
         Thread exitHarvester = new Thread(new Runnable() {
@@ -774,6 +810,7 @@ public class RustudioActivity extends NativeActivity {
         exitHarvester.setPriority(Thread.MIN_PRIORITY);
         exitHarvester.start();
         super.onCreate(savedInstanceState);
+        writeStartupBreadcrumb("native-super-onCreate-returned");
         if (isFinishing()) {
             return;
         }
