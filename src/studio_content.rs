@@ -1,11 +1,11 @@
 //! Roblox Studio's built-in content, downloaded on demand.
 //!
-//! rustudio ships no Roblox files. When this machine has no Studio install
+//! Roblox Mobile Studios ships no Roblox files. When this machine has no Studio install
 //! (no `RUSTUDIO_STUDIO_DIR`, no `~/.local/share/rustudio/content` link),
 //! rustudio downloads the parts of Studio it reads from Roblox's own
 //! deployment CDN (`setup.rbxcdn.com`), the same packages the Studio
 //! installer and Linux launchers such as Vinegar fetch, and unpacks them in
-//! Studio's folder layout under `~/.local/share/rustudio/studio`:
+//! Studio's folder layout under `~/.local/share/roblox-mobile-studios/studio`:
 //!
 //! - `content/{avatar,fonts,sky,sounds,textures,models,configs}`: default
 //!   characters, fonts, sky, sounds and `rbxasset://` textures,
@@ -15,7 +15,7 @@
 //! - `ReflectionMetadata.xml`, taken alone out of `RobloxStudio.zip` with
 //!   HTTP range requests (about 30 KB instead of the 120 MB package).
 //!
-//! About 60 MB to download. `rustudio --install-studio-content` does it in
+//! About 60 MB to download. `Roblox Mobile Studios --install-studio-content` does it in
 //! the terminal; a normal launch does it in the background the first time
 //! (`RUSTUDIO_NO_STUDIO_FETCH=1` turns that off).
 
@@ -44,7 +44,7 @@ const SINGLE_FILES: &[(&str, &str)] = &[("RobloxStudio.zip", "ReflectionMetadata
 
 const VERSION_URL: &str = "https://clientsettingscdn.roblox.com/v2/client-version/WindowsStudio64";
 const CDN: &str = "https://setup.rbxcdn.com";
-const MARKER: &str = ".rustudio-studio-version";
+const MARKER: &str = ".roblox-mobile-studios-studio-version";
 // Bump when the installed content layout changes, even within one CDN version.
 const CONTENT_REVISION: &str = "legacy-textures-1";
 
@@ -55,7 +55,7 @@ pub fn install_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    crate::paths::data().join("rustudio/studio")
+    crate::paths::data().join("roblox-mobile-studios/studio")
 }
 
 /// The downloaded Studio root, when a complete download is there.
@@ -102,7 +102,7 @@ pub fn spawn_background_install_if_missing() {
             match install(&step) {
                 Ok(v) => {
                     post(false, format!(
-                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart rustudio to use Studio's fonts everywhere.",
+                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart Roblox Mobile Studios to use Studio's fonts everywhere.",
                         install_dir().display()
                     ));
                     break;
@@ -112,7 +112,7 @@ pub fn spawn_background_install_if_missing() {
                     std::thread::sleep(std::time::Duration::from_secs(20));
                 }
                 Err(e) => post(true, format!(
-                    "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; `rustudio --install-studio-content` retries now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
+                    "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; use the manual content-install option to retry now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
                 )),
             }
         }
@@ -161,7 +161,7 @@ const CLASSIC_OOF_PKG: &str = "version-58ed123c874e44c1-content-sounds.zip";
 /// Where rustudio keeps the classic Oof it fetched from Roblox's CDN (its own
 /// data folder: never inside a Studio install, never in the repo).
 pub fn classic_oof() -> PathBuf {
-    crate::paths::data().join("rustudio/classic-sounds/uuhhh.mp3")
+    crate::paths::data().join("roblox-mobile-studios/classic-sounds/uuhhh.mp3")
 }
 
 /// Fetch the classic Oof in the background, once, unless it is already here.

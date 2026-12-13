@@ -1,11 +1,11 @@
 //! Roblox Studio's built-in content, downloaded on demand.
 //!
-//! rustudio ships no Roblox files. When this machine has no Studio install
-//! (no `RUSTUDIO_STUDIO_DIR`, no `~/.local/share/rustudio/content` link),
+//! Roblox Mobile Studios ships no Roblox files. When this machine has no Studio install
+//! (no `RUSTUDIO_STUDIO_DIR`, no `~/.local/share/roblox-mobile-studios/content` link),
 //! rustudio downloads the parts of Studio it reads from Roblox's own
 //! deployment CDN (`setup.rbxcdn.com`), the same packages the Studio
 //! installer and Linux launchers such as Vinegar fetch, and unpacks them in
-//! Studio's folder layout under `~/.local/share/rustudio/studio`:
+//! Studio's folder layout under `~/.local/share/roblox-mobile-studios/studio`:
 //!
 //! - `content/{avatar,fonts,sky,sounds,textures,models,configs}`: default
 //!   characters, fonts, sky, sounds and `rbxasset://` textures,
@@ -52,7 +52,7 @@ const SINGLE_FILES: &[(&str, &str)] = &[("RobloxStudio.zip", "ReflectionMetadata
 
 const VERSION_URL: &str = "https://clientsettingscdn.roblox.com/v2/client-version/WindowsStudio64";
 const CDN: &str = "https://setup.rbxcdn.com";
-const MARKER: &str = ".rustudio-studio-version";
+const MARKER: &str = ".roblox-mobile-studios-studio-version";
 // Bump when the installed content layout changes, even within one CDN version.
 const CONTENT_REVISION: &str = "legacy-textures-1";
 
@@ -63,7 +63,16 @@ pub fn install_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    crate::paths::data().join("rustudio/studio")
+    let data = crate::paths::data();
+    let current = data.join("roblox-mobile-studios/studio");
+    let legacy = data.join("rustudio/studio");
+    if !current.exists() && legacy.exists() {
+        if let Some(parent) = current.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = std::fs::rename(&legacy, &current);
+    }
+    current
 }
 
 /// The downloaded Studio root, when a complete download is there.
@@ -358,7 +367,7 @@ pub fn spawn_background_install_if_missing() {
                     bump_install_generation();
                     set_download_status(DownloadUiStatus::Ready);
                     post(false, format!(
-                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart rustudio to use Studio's fonts everywhere.",
+                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart Roblox Mobile Studios to use Studio's fonts everywhere.",
                         install_dir().display()
                     ));
                     break;
@@ -374,7 +383,7 @@ pub fn spawn_background_install_if_missing() {
                 Err(e) => {
                     set_download_status(DownloadUiStatus::OfflineError(e.clone()));
                     post(true, format!(
-                        "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; `rustudio --install-studio-content` retries now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
+                        "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; use the manual content-install option to retry now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
                     ));
                 }
             }
@@ -406,7 +415,7 @@ fn agent() -> ureq::Agent {
             .timeout_recv_body(None)
             .timeout_global(None)
             .max_idle_connections_per_host(0)
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("roblox-mobile-studios/", env!("CARGO_PKG_VERSION")))
             .build();
         rustudio_account::http::agent(config)
     });
@@ -423,7 +432,7 @@ fn meta_agent() -> ureq::Agent {
             .timeout_per_read(Some(Duration::from_secs(30)))
             .timeout_global(Some(Duration::from_secs(45)))
             .max_idle_connections_per_host(0)
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("roblox-mobile-studios/", env!("CARGO_PKG_VERSION")))
             .build();
         rustudio_account::http::agent(config)
     });
@@ -919,7 +928,7 @@ const CLASSIC_OOF_PKG: &str = "version-58ed123c874e44c1-content-sounds.zip";
 /// Where rustudio keeps the classic Oof it fetched from Roblox's CDN (its own
 /// data folder: never inside a Studio install, never in the repo).
 pub fn classic_oof() -> PathBuf {
-    crate::paths::data().join("rustudio/classic-sounds/uuhhh.mp3")
+    crate::paths::data().join("roblox-mobile-studios/classic-sounds/uuhhh.mp3")
 }
 
 /// Fetch the classic Oof in the background, once, unless it is already here.
