@@ -285,6 +285,8 @@ enum Do {
     More(ExperienceSource),
     Account,
     Settings,
+    Mcp,
+    Ai,
     Copy(String),
 }
 
@@ -891,7 +893,9 @@ impl Editor {
                     crate::studio_ui::save_recent(&self.ui);
                 }
                 Do::Account => self.game.account.open = true,
-                Do::Settings => self.ui.studio_settings.open_at("rustudio", false),
+                Do::Settings => self.ui.studio_settings.open_at("general", false),
+                Do::Mcp => self.mcp.panel_open = true,
+                Do::Ai => self.mcp.ai_panel_open = true,
                 Do::Copy(s) => ctx.copy_text(s),
             }
         }
@@ -905,7 +909,7 @@ impl Editor {
         ui.horizontal_centered(|ui| {
             crate::icons::logo(ui, 26.0);
             ui.add_space(6.0);
-            ui.label(RichText::new("rustudio").size(17.0).strong().color(theme::current().text));
+            ui.label(RichText::new("Roblox Mobile Studios").size(17.0).strong().color(theme::current().text));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let label = if self.game.account.signed_in() {
                     self.game
@@ -1083,7 +1087,7 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
                 ui.label(
-                    RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION")))
+                        RichText::new(format!("Roblox Mobile Studios {}", env!("CARGO_PKG_VERSION")))
                         .size(11.5)
                         .color(theme::current().text_dim),
                 );
@@ -1133,6 +1137,27 @@ impl Editor {
                         }
                     });
                 });
+                ui.add_space(10.0);
+                egui::Frame::new()
+                    .fill(theme::current().start_card)
+                    .stroke(Stroke::new(1.0, theme::current().border))
+                    .corner_radius(CornerRadius::same(8))
+                    .inner_margin(egui::Margin::symmetric(12, 10))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("Assistente Roblox Mobile Studios").strong().color(theme::current().text));
+                            ui.label(RichText::new("via MCP").small().color(theme::current().accent));
+                        });
+                        ui.label(RichText::new("Conecte um cliente de IA compatível pelo MCP para inspecionar e editar o place com as permissões que você escolher.").small().color(theme::current().text_muted));
+                        ui.horizontal(|ui| {
+                            if ui.button("Abrir assistente").clicked() {
+                                todo.push(Do::Ai);
+                            }
+                            if ui.button("Configurar MCP").clicked() {
+                                todo.push(Do::Mcp);
+                            }
+                        });
+                    });
                 if let Some(e) = self.cloud.open_error.clone().or(self.start.url_error.clone()) {
                     ui.add_space(8.0);
                     egui::Frame::new()

@@ -151,7 +151,7 @@ impl Bootstrapper {
                 let inner = card_rect.shrink2(Vec2::new(24.0, 22.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                     ui.vertical_centered(|ui| {
-                        // Authentic Rustudio app logo (with rare 1.5% splash Easter egg).
+                        // Roblox Mobile Studios logo (with a rare splash variant).
                         if self.use_rare_logo {
                             crate::icons::rare_splash_logo(ui, 48.0);
                         } else {
@@ -174,6 +174,17 @@ impl Bootstrapper {
                                 .font(FontId::monospace(11.0))
                                 .color(pal.text_muted),
                         );
+                        ui.add_space(6.0);
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(if english { "Language:" } else { "Idioma:" }).size(11.5).color(pal.text_muted));
+                            let pt = ui.selectable_label(!english, "Português (Brasil)");
+                            let en = ui.selectable_label(english, "English");
+                            if pt.clicked() {
+                                rustudio_core::rustudio_settings::set_language("pt-BR");
+                            } else if en.clicked() {
+                                rustudio_core::rustudio_settings::set_language("en-US");
+                            }
+                        });
                         ui.add_space(16.0);
 
                         match self.phase.clone() {

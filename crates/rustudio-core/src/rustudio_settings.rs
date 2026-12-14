@@ -885,6 +885,18 @@ pub fn language_is_english() -> bool {
     language() == "en-US"
 }
 
+/// Selects and immediately persists the interface language for interactive runs.
+/// The environment variable remains an explicit override for CI and diagnostics.
+pub fn set_language(value: &str) {
+    let canonical = if value.eq_ignore_ascii_case("en-us") || value.eq_ignore_ascii_case("en") {
+        "en-US"
+    } else {
+        "pt-BR"
+    };
+    set("language", Some(Value::String(canonical.to_owned())));
+    flush();
+}
+
 /// Parses a positive numeric multiplier ("0.25", "0.25x", "25%") clamped to `[min, max]`.
 pub fn parse_float(raw: &str, min: f32, max: f32) -> Option<f32> {
     let t = raw.trim();
