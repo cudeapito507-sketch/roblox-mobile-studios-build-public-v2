@@ -262,16 +262,22 @@ jobs:
           DISCORD_SDK_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -n "${DISCORD_SDK_TOKEN:-}" ]; then
+          if [ -s crates/rustudio-android/discord_sdk/discord_partner_sdk.jar ] && \
+             [ -s crates/rustudio-android/discord_sdk/libwebrtc.jar ]; then
+            echo "Using checked-in Discord Social SDK artifacts"
+          elif [ -n "${DISCORD_SDK_TOKEN:-}" ]; then
             git -c http.userAgent="rustudio-ci" clone --depth 1 "https://x-access-token:${DISCORD_SDK_TOKEN}@github.com/GoyDevv/rustudio-discord-sdk.git" /tmp/discord-sdk
             mkdir -p crates/rustudio-android/discord_sdk
-            cp -r /tmp/discord-sdk/arm64-v8a /tmp/discord-sdk/x86_64 /tmp/discord-sdk/*.jar crates/rustudio-android/discord_sdk/
+            cp -r /tmp/discord-sdk/armeabi-v7a /tmp/discord-sdk/arm64-v8a /tmp/discord-sdk/x86 /tmp/discord-sdk/x86_64 /tmp/discord-sdk/*.jar crates/rustudio-android/discord_sdk/
             rm -rf /tmp/discord-sdk
             echo "Discord Social SDK fetched from private repo"
           else
-            echo "::error::DISCORD_SDK_TOKEN is required: an APK without libdiscord_partner_sdk.so cannot authenticate Discord or provide Rich Presence"
+            echo "::error::DISCORD_SDK_TOKEN is required when SDK artifacts are not checked in"
             exit 1
           fi
+          for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+            test -s "crates/rustudio-android/discord_sdk/$abi/libdiscord_partner_sdk.so"
+          done
           test -s crates/rustudio-android/discord_sdk/arm64-v8a/libdiscord_partner_sdk.so
           test -s crates/rustudio-android/discord_sdk/x86_64/libdiscord_partner_sdk.so
           test -s crates/rustudio-android/discord_sdk/discord_partner_sdk.jar
@@ -473,10 +479,11 @@ jobs:
                   written.add(dst_name)
 
               # Bundle Discord Social SDK native libraries (ZIP_STORED with extractNativeLibs="false")
-              for abi in ("arm64-v8a", "x86_64"):
+              for abi in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64"):
                   so_src = pathlib.Path(f"crates/rustudio-android/discord_sdk/{abi}/libdiscord_partner_sdk.so")
                   dst_name = f"lib/{abi}/libdiscord_partner_sdk.so"
-                  if so_src.is_file() and dst_name not in written:
+                  assert so_src.is_file(), f"missing Discord SDK library: {so_src}"
+                  if dst_name not in written:
                       zi = zipfile.ZipInfo(dst_name, date_time=(2026, 1, 1, 0, 0, 0))
                       zi.compress_type = zipfile.ZIP_STORED
                       zout.writestr(zi, so_src.read_bytes())
