@@ -109,7 +109,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-33 platforms;android-35 build-tools;35.0.0"
 
       - name: Set up Rust (Android targets)
         uses: dtolnay/rust-toolchain@stable
@@ -157,6 +157,9 @@ jobs:
           CARGO_PROFILE_RELEASE_LTO: thin
         run: |
           set -euo pipefail
+          # xbuild e67b501 cannot package with target SDK 35 even though the
+          # final manifest must target 35 for Android 15 compatibility.
+          sed -i 's/target_sdk_version: 35/target_sdk_version: 33/' crates/rustudio-android/manifest.yaml
           x build -p rustudio-android --platform android --arch "${{ matrix.arch }}" --format apk --release
           apk="target/x/release/android/rustudio-android.apk"
           test -f "$apk"
@@ -359,6 +362,12 @@ jobs:
           root = tree.getroot()
           a_name = f"{{{ANDROID_NS}}}name"
           a_theme = f"{{{ANDROID_NS}}}theme"
+
+          # xbuild is temporarily run against target 33 for compatibility;
+          # restore the final APK's target to API 35 before signing.
+          uses_sdk = root.find("uses-sdk")
+          if uses_sdk is not None:
+              uses_sdk.attrib[f"{{{ANDROID_NS}}}targetSdkVersion"] = "35"
 
           # 1. Set translucent theme on Discord AuthenticationActivity
           for act in root.findall("./application/activity"):
