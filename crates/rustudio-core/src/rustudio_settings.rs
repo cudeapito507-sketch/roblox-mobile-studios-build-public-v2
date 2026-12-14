@@ -531,7 +531,7 @@ pub const OPTS: &[Opt] = &[
         key: "discord_rpc",
         cat: "Interface",
         label: "Discord Rich Presence",
-        desc: "Show your active Rustudio project on Discord (RustudioAndroid - Place Name).",
+        desc: "Show your active Roblox Mobile Studios project on Discord (Roblox Mobile Studios - Place Name).",
         env: "RUSTUDIO_DISCORD_RPC",
         kind: OptKind::Bool,
     },

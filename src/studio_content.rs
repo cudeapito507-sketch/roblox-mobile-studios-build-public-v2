@@ -86,13 +86,13 @@ pub fn spawn_background_install_if_missing() {
         return;
     }
     let _ = std::thread::Builder::new().name("studio-content".into()).spawn(|| {
-        post(false, "No Roblox Studio install found: downloading Studio's built-in content (default character, player scripts, fonts, textures, sounds; about 60 MB) from Roblox's CDN…".into());
+        post(false, "No Roblox Studio install found: downloading Roblox Mobile Studios resources (default character, player scripts, fonts, textures, sounds; about 60 MB) from Roblox's CDN…".into());
         // The packages as they come, so a slow connection is seen to get
         // somewhere (the retired textures are a hundred small fetches: one
         // line for all of them).
         let step = |s: &str| {
             if s.starts_with("downloading ") || (s.starts_with("fetching ") && !s.starts_with("fetching legacy ")) {
-                post(false, format!("Studio content: {s}…"));
+                post(false, format!("Roblox Mobile Studios resources: {s}…"));
             }
         };
         // A connection that drops gets a few more tries here (the download
@@ -102,17 +102,17 @@ pub fn spawn_background_install_if_missing() {
             match install(&step) {
                 Ok(v) => {
                     post(false, format!(
-                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart Roblox Mobile Studios to use Studio's fonts everywhere.",
+                        "Roblox Mobile Studios resources {v} installed in {}. Play now uses Roblox's default character and player scripts; restart Roblox Mobile Studios to use Studio's fonts everywhere.",
                         install_dir().display()
                     ));
                     break;
                 }
                 Err(e) if attempt < TRIES => {
-                    post(false, format!("Studio content: {e}; trying again in 20 s"));
+                    post(false, format!("Roblox Mobile Studios resources: {e}; trying again in 20 s"));
                     std::thread::sleep(std::time::Duration::from_secs(20));
                 }
                 Err(e) => post(true, format!(
-                    "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; use the manual content-install option to retry now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
+                    "Couldn't download Roblox Mobile Studios resources: {e}. It continues where it stopped at the next start; use the manual content-install option to retry now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
                 )),
             }
         }

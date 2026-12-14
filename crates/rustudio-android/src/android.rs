@@ -144,7 +144,7 @@ pub(crate) fn system_property(name: &str) -> String {
 pub fn run(app: AndroidApp) {
     logcat::install();
     log::info!(
-        "rustudio {} starting (Android API {}; {} build, {} {})",
+        "Roblox Mobile Studios {} starting (Android API {}; {} build, {} {})",
         env!("CARGO_PKG_VERSION"),
         AndroidApp::sdk_version(),
         if cfg!(debug_assertions) { "debug" } else { "release" },
@@ -460,13 +460,13 @@ pub fn gpu_watch(ed: &mut crate::app::Editor) -> bool {
     } else {
         "No place was open".to_string()
     };
-    let line = format!("rustudio: {why}; nothing more can be drawn. {saved}. rustudio restarts; open the saved copy from Recent or the recovery folder.");
+    let line = format!("Roblox Mobile Studios: {why}; nothing more can be drawn. {saved}. Roblox Mobile Studios restarts; open the saved copy from Recent or the recovery folder.");
     log::error!("{line}");
     eprintln!("{line}");
     let _ = rustudio_core::crash::write_event(&why, &line);
     crate::crash::record_fatal_message("GPU Watchdog", &line);
     if let Err(e) = jni::relaunch() {
-        log::error!("rustudio: relaunch: {e}");
+        log::error!("Roblox Mobile Studios: relaunch: {e}");
     }
     // (the report and the save are on disk; the relaunch intent is queued)
     std::thread::sleep(std::time::Duration::from_millis(300));

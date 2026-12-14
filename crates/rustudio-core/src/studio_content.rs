@@ -273,15 +273,15 @@ pub fn spawn_background_install_if_missing() {
                         if !packages.is_empty() {
                             let names: Vec<&str> = packages.iter().map(|(p, _)| *p).collect();
                             set_download_status(DownloadUiStatus::Downloading(format!("Downloading {}…", names.join(", "))));
-                            post(false, format!("Studio content: downloading {} (new in this version of rustudio)…", names.join(", ")));
+                            post(false, format!("Roblox Mobile Studios: downloading {} (new in this version)…", names.join(", ")));
                             match install_missing_packages(&a, &version, &root, &|msg| {
                                 set_download_status(DownloadUiStatus::Downloading(msg.to_string()));
                             }) {
                                 Ok(()) => {
-                                    post(false, "Studio content: downloaded".into());
+                                    post(false, "Roblox Mobile Studios resources: downloaded".into());
                                 }
                                 Err(e) => {
-                                    post(true, format!("Couldn't download Studio content: {e}"));
+                                    post(true, format!("Couldn't download Roblox Mobile Studios resources: {e}"));
                                     first_err.get_or_insert(e);
                                 }
                             }
@@ -292,21 +292,21 @@ pub fn spawn_background_install_if_missing() {
                         if need_ui {
                             upgrade_progress("Downloading Studio UI textures…");
                             if let Err(e) = install_studio_ui_textures(&a, &version, &root, &upgrade_progress) {
-                                post(true, format!("Couldn't download Studio's UI textures: {e}"));
+                                post(true, format!("Couldn't download Roblox Mobile Studios UI textures: {e}"));
                                 first_err.get_or_insert(e);
                             }
                         }
                         if need_vs {
                             upgrade_progress("Downloading Studio View Selector…");
                             if let Err(e) = install_view_selector(&a, &version, &root, &upgrade_progress) {
-                                post(true, format!("Couldn't download Studio's View Selector: {e}"));
+                                post(true, format!("Couldn't download Roblox Mobile Studios View Selector: {e}"));
                                 first_err.get_or_insert(e);
                             }
                         }
                         if need_lp {
                             upgrade_progress("Downloading Studio LuaPackages assets…");
                             if let Err(e) = install_lua_package_assets(&a, &version, &root, &upgrade_progress) {
-                                post(true, format!("Couldn't download Studio's LuaPackages assets: {e}"));
+                                post(true, format!("Couldn't download Roblox Mobile Studios LuaPackages assets: {e}"));
                                 first_err.get_or_insert(e);
                             }
                         }
@@ -340,12 +340,12 @@ pub fn spawn_background_install_if_missing() {
     let _ = std::thread::Builder::new().name("studio-content".into()).spawn(move || {
         let _guard = guard;
         set_download_status(DownloadUiStatus::Downloading("Connecting to Roblox CDN…".into()));
-        post(false, "No Roblox Studio install found: downloading Studio's built-in content (default character, player scripts, fonts, textures, sounds, the CoreScripts' icon font; about 70 MB) from Roblox's CDN…".into());
+        post(false, "No Roblox Studio install found: downloading Roblox Mobile Studios resources (default character, player scripts, fonts, textures, sounds, the CoreScripts' icon font; about 70 MB) from Roblox's CDN…".into());
         let step = |s: &str| {
             let ui_text = if s.starts_with("Retrying ") || s.starts_with("Resuming ") {
                 s.to_string()
             } else {
-                format!("Studio content: {s}")
+                format!("Roblox Mobile Studios resources: {s}")
             };
             set_download_status(DownloadUiStatus::Downloading(ui_text));
             if s.starts_with("downloading ")
@@ -353,9 +353,9 @@ pub fn spawn_background_install_if_missing() {
                 || s.starts_with("Resuming ")
                 || (s.starts_with("fetching ") && !s.starts_with("fetching legacy "))
             {
-                post(false, format!("Studio content: {s}"));
+                post(false, format!("Roblox Mobile Studios resources: {s}"));
             } else if s.starts_with("ready") || s.starts_with("couldn't ") {
-                post(false, format!("Studio content: {s}"));
+                post(false, format!("Roblox Mobile Studios resources: {s}"));
             }
         };
         // A connection that drops gets a few more tries here (the download
@@ -367,7 +367,7 @@ pub fn spawn_background_install_if_missing() {
                     bump_install_generation();
                     set_download_status(DownloadUiStatus::Ready);
                     post(false, format!(
-                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart Roblox Mobile Studios to use Studio's fonts everywhere.",
+                        "Roblox Mobile Studios resources {v} installed in {}. Play now uses Roblox's default character and player scripts; restart Roblox Mobile Studios to use Studio's fonts everywhere.",
                         install_dir().display()
                     ));
                     break;
@@ -377,13 +377,13 @@ pub fn spawn_background_install_if_missing() {
                         "Network error ({e}); retrying ({}/{TRIES})…",
                         attempt + 1
                     )));
-                    post(false, format!("Studio content: {e}; trying again in 10 s"));
+                    post(false, format!("Roblox Mobile Studios resources: {e}; trying again in 10 s"));
                     std::thread::sleep(std::time::Duration::from_secs(10));
                 }
                 Err(e) => {
                     set_download_status(DownloadUiStatus::OfflineError(e.clone()));
                     post(true, format!(
-                        "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; use the manual content-install option to retry now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
+                        "Couldn't download Roblox Mobile Studios resources: {e}. It continues where it stopped at the next start; use the manual content-install option to retry now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
                     ));
                 }
             }

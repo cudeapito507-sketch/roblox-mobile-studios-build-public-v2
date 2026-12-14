@@ -303,7 +303,7 @@ impl Bootstrapper {
                                     asset_prog.stage.as_str()
                                 };
                                 let stage = raw_stage
-                                    .strip_prefix("Studio content: ")
+                                    .strip_prefix("Roblox Mobile Studios resources: ")
                                     .unwrap_or(raw_stage);
                                 ui.label(
                                     RichText::new(truncate_str(stage, 64))
