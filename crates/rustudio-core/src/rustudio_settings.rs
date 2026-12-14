@@ -1993,6 +1993,7 @@ pub fn shown(o: &Opt) -> Shown {
         "mobile_floating_windows" => Shown::Bool(mobile_floating_windows()),
         "editor_joystick" => Shown::Bool(joystick_enabled()),
         "show_view_selector" => Shown::Bool(show_view_selector()),
+        "language" => Shown::Choice(usize::from(language_is_english())),
         "ui_scale" => Shown::Choice(ui_scale_choice_index()),
         "virtual_mouse" => Shown::Bool(virtual_mouse_enabled()),
         "virtual_mouse_sensitivity" => Shown::Choice(performance_choice("virtual_mouse_sensitivity")),
