@@ -92,7 +92,7 @@ impl Bootstrapper {
                 studio_content::spawn_background_install_if_missing();
             } else {
                 studio_content::set_offline_error(
-                    "No internet connection detected. Connect to Wi-Fi or mobile data to download Roblox Studio's built-in assets (character rigs, player scripts, fonts, and textures) so you can use Rustudio offline later.",
+                    "No internet connection detected. Connect to Wi-Fi or mobile data to download Roblox Studio's built-in assets (character rigs, player scripts, fonts, and textures) so you can use Roblox Mobile Studios offline later.",
                 );
             }
         }
@@ -155,7 +155,7 @@ impl Bootstrapper {
 
                         ui.add_space(8.0);
                         ui.label(
-                            RichText::new("RUSTUDIO")
+                            RichText::new("ROBLOX MOBILE STUDIOS")
                                 .font(FontId::proportional(21.0))
                                 .strong()
                                 .color(pal.text),
@@ -188,7 +188,7 @@ impl Bootstrapper {
                                 );
                                 ui.add_space(4.0);
                                 ui.label(
-                                    RichText::new("Install the latest Rustudio release now before opening.")
+                                    RichText::new("Install the latest Roblox Mobile Studios release now before opening.")
                                         .size(12.0)
                                         .color(pal.text_muted),
                                 );
@@ -213,7 +213,7 @@ impl Bootstrapper {
                                 ui.add_space(10.0);
                                 let ver = snap.version.as_deref().unwrap_or("update");
                                 ui.label(
-                                    RichText::new(format!("Downloading Rustudio {ver}…"))
+                                    RichText::new(format!("Downloading Roblox Mobile Studios {ver}…"))
                                         .size(13.0)
                                         .color(pal.text),
                                 );
@@ -361,7 +361,7 @@ impl Bootstrapper {
                             Phase::Finalizing(_) => {
                                 draw_progress_bar(ui, Some(1.0), 0.0);
                                 ui.add_space(10.0);
-                                ui.label(RichText::new("Opening Rustudio…").size(13.0).color(pal.text));
+                                ui.label(RichText::new("Opening Roblox Mobile Studios…").size(13.0).color(pal.text));
                                 ui.label(
                                     RichText::new("All checks complete — ready for offline & online use")
                                         .size(11.5)
