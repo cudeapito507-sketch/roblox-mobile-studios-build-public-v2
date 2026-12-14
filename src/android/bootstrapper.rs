@@ -92,7 +92,11 @@ impl Bootstrapper {
                 studio_content::spawn_background_install_if_missing();
             } else {
                 studio_content::set_offline_error(
-                    "No internet connection detected. Connect to Wi-Fi or mobile data to download Roblox Studio's built-in assets (character rigs, player scripts, fonts, and textures) so you can use Roblox Mobile Studios offline later.",
+                    if rustudio_core::rustudio_settings::language_is_english() {
+                        "No internet connection detected. Connect to Wi-Fi or mobile data to download Roblox Studio's built-in assets so you can use Roblox Mobile Studios offline later."
+                    } else {
+                        "Nenhuma conexão com a internet. Conecte-se ao Wi-Fi ou aos dados móveis para baixar os recursos do Roblox Studio e usar o Roblox Mobile Studios offline depois."
+                    },
                 );
             }
         }
@@ -113,6 +117,7 @@ impl Bootstrapper {
         let snap = updater.snapshot();
         let asset_prog = studio_content::download_progress();
         let pal = crate::studio_ui::theme::current();
+        let english = rustudio_core::rustudio_settings::language_is_english();
 
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(pal.canvas))
@@ -161,7 +166,11 @@ impl Bootstrapper {
                                 .color(pal.text),
                         );
                         ui.label(
-                            RichText::new(format!("v{}  |  Android Edition", env!("CARGO_PKG_VERSION")))
+                            RichText::new(if english {
+                                format!("v{}  |  Android Edition", env!("CARGO_PKG_VERSION"))
+                            } else {
+                                format!("v{}  |  Edição Android", env!("CARGO_PKG_VERSION"))
+                            })
                                 .font(FontId::monospace(11.0))
                                 .color(pal.text_muted),
                         );
@@ -188,7 +197,11 @@ impl Bootstrapper {
                                 );
                                 ui.add_space(4.0);
                                 ui.label(
-                                    RichText::new("Install the latest Roblox Mobile Studios release now before opening.")
+                                    RichText::new(if english {
+                                        "Install the latest Roblox Mobile Studios release now before opening."
+                                    } else {
+                                        "Instale a versão mais recente do Roblox Mobile Studios antes de abrir."
+                                    })
                                         .size(12.0)
                                         .color(pal.text_muted),
                                 );
@@ -213,7 +226,11 @@ impl Bootstrapper {
                                 ui.add_space(10.0);
                                 let ver = snap.version.as_deref().unwrap_or("update");
                                 ui.label(
-                                    RichText::new(format!("Downloading Roblox Mobile Studios {ver}…"))
+                                    RichText::new(if english {
+                                        format!("Downloading Roblox Mobile Studios {ver}…")
+                                    } else {
+                                        format!("Baixando Roblox Mobile Studios {ver}…")
+                                    })
                                         .size(13.0)
                                         .color(pal.text),
                                 );
@@ -361,7 +378,7 @@ impl Bootstrapper {
                             Phase::Finalizing(_) => {
                                 draw_progress_bar(ui, Some(1.0), 0.0);
                                 ui.add_space(10.0);
-                                ui.label(RichText::new("Opening Roblox Mobile Studios…").size(13.0).color(pal.text));
+                                ui.label(RichText::new(if english { "Opening Roblox Mobile Studios…" } else { "Abrindo Roblox Mobile Studios…" }).size(13.0).color(pal.text));
                                 ui.label(
                                     RichText::new("All checks complete — ready for offline & online use")
                                         .size(11.5)

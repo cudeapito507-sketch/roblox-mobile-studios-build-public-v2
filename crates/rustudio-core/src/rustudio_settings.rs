@@ -401,6 +401,17 @@ pub const OPTS: &[Opt] = &[
         kind: OptKind::Bool,
     },
     Opt {
+        key: "language",
+        cat: "Interface",
+        label: "Language / Idioma",
+        desc: "Choose the Roblox Mobile Studios interface language. Portuguese (Brazil) or English; applies immediately where supported.",
+        env: "RUSTUDIO_LANGUAGE",
+        kind: OptKind::Choice(&[
+            ("pt-BR", "Português (Brasil)"),
+            ("en-US", "English"),
+        ]),
+    },
+    Opt {
         key: "ui_scale",
         cat: "Interface",
         label: "Editor UI size",
@@ -856,6 +867,23 @@ fn env(name: &str) -> Option<String> {
 pub const CAMERA_SENSITIVITY_DEFAULT: f32 = 1.0;
 pub const CAMERA_SENSITIVITY_MIN: f32 = 0.01;
 pub const CAMERA_SENSITIVITY_MAX: f32 = 10.0;
+
+/// Returns the selected app interface language. Environment overrides are kept
+/// for automated builds; saved settings are used for normal interactive runs.
+pub fn language() -> &'static str {
+    let value = env("RUSTUDIO_LANGUAGE")
+        .or_else(|| saved("language").and_then(|v| v.as_str().map(str::to_owned)))
+        .unwrap_or_else(|| "pt-BR".to_string());
+    if value.eq_ignore_ascii_case("en-us") || value.eq_ignore_ascii_case("en") {
+        "en-US"
+    } else {
+        "pt-BR"
+    }
+}
+
+pub fn language_is_english() -> bool {
+    language() == "en-US"
+}
 
 /// Parses a positive numeric multiplier ("0.25", "0.25x", "25%") clamped to `[min, max]`.
 pub fn parse_float(raw: &str, min: f32, max: f32) -> Option<f32> {
